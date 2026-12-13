@@ -1,0 +1,12 @@
+import { useState } from 'react'
+import type { FormEvent } from 'react'
+import { Link } from 'react-router-dom'
+import { LockKeyhole, Mail } from 'lucide-react'
+import { supabase } from '../../lib/supabase'
+import { AuthLayout } from './LoginPage'
+export function ResetPasswordPage(){
+ const [email,setEmail]=useState('');const [password,setPassword]=useState('');const [mode,setMode]=useState<'request'|'update'>('request');const [notice,setNotice]=useState('');const [error,setError]=useState('');const [busy,setBusy]=useState(false)
+ const request=async(e:FormEvent)=>{e.preventDefault();if(!supabase)return;setBusy(true);setError('');const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:`${window.location.origin}/reset-password`});setBusy(false);if(error)setError(error.message);else setNotice('Tumekutumia kiungo cha kubadilisha nenosiri. Angalia barua pepe yako.')}
+ const update=async(e:FormEvent)=>{e.preventDefault();if(!supabase)return;setBusy(true);setError('');const {error}=await supabase.auth.updateUser({password});setBusy(false);if(error)setError(error.message);else setNotice('Nenosiri limebadilishwa. Unaweza kuingia kwa kutumia nenosiri jipya.')}
+ return <AuthLayout title={mode==='request'?'Rejesha nenosiri':'Weka nenosiri jipya'} subtitle={mode==='request'?'Tutakutumia kiungo salama cha kubadilisha nenosiri.':'Tengeneza nenosiri jipya la akaunti yako.'}><form className="form-stack" onSubmit={mode==='request'?request:update}>{mode==='request'?<label className="field"><span>Barua pepe</span><div className="input-wrap"><Mail size={17}/><input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="jina@kampuni.co.tz"/></div></label>:<label className="field"><span>Nenosiri jipya</span><div className="input-wrap"><LockKeyhole size={17}/><input type="password" minLength={8} required value={password} onChange={e=>setPassword(e.target.value)} placeholder="Angalau herufi 8"/></div></label>}{error&&<div className="notice error">{error}</div>}{notice&&<div className="notice success">{notice}</div>}<button className="btn btn-primary btn-full" disabled={busy}>{busy?'Tafadhali subiri...':mode==='request'?'Tuma kiungo':'Badilisha nenosiri'}</button></form><p className="auth-foot"><button className="text-action" onClick={()=>setMode(mode==='request'?'update':'request')}>{mode==='request'?'Tayari una kiungo? Weka nenosiri jipya':'Rudi kwenye kutuma kiungo'}</button> · <Link to="/login">Ingia</Link></p></AuthLayout>
+}

@@ -1,0 +1,14 @@
+-- Manual integration-test recipe for a disposable Supabase project.
+-- Run only in a test project with two authenticated users and two organizations.
+-- Expected: user A can read only organization A's stores; user B cannot read A's stores.
+-- The automated auth-context setup is intentionally not faked in this migration.
+
+-- 1) Create two auth users through Supabase Auth (user A and user B).
+-- 2) Sign in as A and call public.create_organization('Tenant A'). Save returned UUID.
+-- 3) Sign in as B and call public.create_organization('Tenant B'). Save returned UUID.
+-- 4) As A, insert a store into Tenant A and verify it is returned by SELECT.
+-- 5) As B, query Tenant A's store UUID and verify zero rows are returned.
+-- 6) As B, attempt UPDATE/DELETE on Tenant A's store and verify zero rows affected.
+-- 7) As A, attempt to change own membership role through direct UPDATE; verify blocked.
+-- 8) As A, attempt to assign super_admin via update_member_role; verify exception.
+-- 9) As A, attempt to demote the only owner; verify exception.

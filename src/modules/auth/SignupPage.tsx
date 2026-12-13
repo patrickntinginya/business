@@ -1,0 +1,11 @@
+import type { FormEvent } from 'react'
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { ArrowRight, LockKeyhole, Mail, UserRound } from 'lucide-react'
+import { supabase } from '../../lib/supabase'
+import { AuthLayout } from './LoginPage'
+export function SignupPage() {
+ const [name,setName]=useState(''); const [email,setEmail]=useState(''); const [password,setPassword]=useState(''); const [error,setError]=useState(''); const [message,setMessage]=useState(''); const [busy,setBusy]=useState(false); const navigate=useNavigate()
+ const submit=async(e:FormEvent)=>{e.preventDefault();if(!supabase)return;setBusy(true);setError('');const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name:name}}});setBusy(false);if(error){setError(error.message);return}if(data.session)navigate('/app/setup');else setMessage('Akaunti imetengenezwa. Tafadhali thibitisha barua pepe yako kupitia kiungo tulichotuma, kisha ingia.')}
+ return <AuthLayout title="Tengeneza akaunti" subtitle="Anza kwa kusajili akaunti ya mmiliki wa biashara."><form className="form-stack" onSubmit={submit}><label className="field"><span>Jina kamili</span><div className="input-wrap"><UserRound size={17}/><input required value={name} onChange={e=>setName(e.target.value)} placeholder="Jina lako"/></div></label><label className="field"><span>Barua pepe</span><div className="input-wrap"><Mail size={17}/><input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="jina@kampuni.co.tz"/></div></label><label className="field"><span>Nenosiri (angalau herufi 8)</span><div className="input-wrap"><LockKeyhole size={17}/><input type="password" minLength={8} required value={password} onChange={e=>setPassword(e.target.value)} placeholder="Tengeneza nenosiri salama"/></div></label>{error&&<div className="notice error">{error}</div>}{message&&<div className="notice success">{message}</div>}<button className="btn btn-primary btn-full" disabled={busy}>{busy?'Inatengeneza...':'Tengeneza akaunti'} <ArrowRight size={17}/></button></form><p className="auth-foot">Tayari una akaunti? <Link to="/login">Ingia hapa</Link></p></AuthLayout>
+}
